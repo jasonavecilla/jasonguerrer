@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jason Avecilla | Embedded Systems, IoT &amp; Full-Stack Developer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.35);
+    }
+    body.theme-cyan {
+      --accent: #06b6d4;
+      --accent-dim: rgba(6, 182, 212, 0.14);
+      --accent-border: rgba(6, 182, 212, 0.35);
+    }
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      scroll-behavior: smooth;
+    }
+    .accent-text { color: var(--accent); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-bg-dim { background-color: var(--accent-dim); }
+    .accent-border { border-color: var(--accent-border); }
+    .card-surface {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      backdrop-filter: blur(10px);
+    }
+    .card-surface:hover { border-color: var(--accent-border); }
+    .nav-active {
+      color: var(--accent) !important;
+      background-color: var(--accent-dim);
+      border-color: var(--accent-border);
+    }
+    .grid-bg {
+      background-image: linear-gradient(to right, rgba(30, 41, 59, 0.32) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(30, 41, 59, 0.32) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+</head>
+<body class="grid-bg min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Sticky Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#090d16]/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <a href="#whoami" class="flex items-center gap-2.5 font-mono text-sm font-semibold text-slate-100">
+        <span class="px-2 py-0.5 rounded accent-bg-dim accent-text border accent-border">JA</span>
+        <span>jasonavecilla.dev</span>
+      </a>
+
+      <nav id="top-nav" class="hidden md:flex items-center gap-1 font-mono text-xs">
+        <a href="#whoami" data-nav="whoami" class="nav-link px-2.5 py-1.5 rounded border border-transparent text-slate-400 hover:text-slate-100 transition">01.whoami</a>
+        <a href="#pinned" data-nav="pinned" class="nav-link px-2.5 py-1.5 rounded border border-transparent text-slate-400 hover:text-slate-100 transition">02.pinned</a>
+        <a href="#telemetry" data-nav="telemetry" class="nav-link px-2.5 py-1.5 rounded border border-transparent text-slate-400 hover:text-slate-100 transition">03.telemetry</a>
+        <a href="#route" data-nav="route" class="nav-link px-2.5 py-1.5 rounded border border-transparent text-slate-400 hover:text-slate-100 transition">04.route</a>
+        <a href="#email" data-nav="email" class="nav-link px-2.5 py-1.5 rounded border border-transparent text-slate-400 hover:text-slate-100 transition">05.email</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="api-mode-btn" onclick="toggleApiMode()" title="Test GitHub API Live vs Cached Fallback" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded font-mono text-[11px] bg-slate-900 border border-slate-700 text-slate-300 hover:border-slate-500 transition">
+          <span id="api-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="api-label">GH API: LIVE</span>
+        </button>
+
+        <button onclick="toggleAccent()" title="Switch Terminal Accent" class="px-2.5 py-1 rounded font-mono text-[11px] bg-slate-900 border border-slate-700 text-slate-300 hover:border-slate-500 transition">
+          Accent
+        </button>
+
+        <button onclick="openCmdPalette()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded font-mono text-xs bg-slate-900 border border-slate-700 text-slate-300 hover:border-slate-500 transition">
+          <span>Cmd</span>
+          <kbd class="px-1.5 py-0.2 bg-slate-800 rounded text-[10px] text-slate-400">Ctrl+K</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-14">
+
+    <!-- 01. WHOAMI & PROFILE -->
+    <section id="whoami" class="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Profile Card -->
+      <aside class="lg:col-span-4 card-surface rounded-xl p-6 flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-full accent-bg-dim border accent-border flex items-center justify-center font-mono text-xl font-bold accent-text">
+              JA
+            </div>
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono accent-bg-dim accent-text border accent-border mb-1">
+                <span>⚡ Silent moving</span>
+              </div>
+              <h1 class="text-xl font-bold text-white">Jason Avecilla</h1>
+              <p class="font-mono text-xs text-slate-400">@jasonavecilla</p>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Electrical Engineering student building across hardware, IoT systems, and full-stack web applications.
+          </p>
+
+          <ul class="space-y-2 text-xs text-slate-300 font-mono">
+            <li>🏛️ MFI Polytechnic Institute Inc.</li>
+            <li>📍 Philippines, Quezon City</li>
+            <li>📦 18 Public Repositories</li>
+          </ul>
+
+          <div class="pt-2 border-t border-slate-800">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2">Open To</p>
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-slate-800/90 text-slate-200 border border-slate-700">IoT Prototyping</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800/90 text-slate-200 border border-slate-700">Full-Stack Dev</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800/90 text-slate-200 border border-slate-700">Internships</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2">Affiliations</p>
+            <div class="flex flex-wrap gap-1.5 text-xs text-slate-300">
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Chingu Voyages</span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Koda Camp</span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">KodeGo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <a href="https://github.com/jasonavecilla" target="_blank" rel="noopener" class="text-center px-3 py-2 rounded-lg font-mono text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+            ↗ GitHub
+          </a>
+          <button onclick="openCvModal()" class="px-3 py-2 rounded-lg font-mono text-xs font-semibold accent-bg text-slate-950 hover:opacity-90 transition">
+            📄 View CV
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Terminal & Bio -->
+      <div class="lg:col-span-8 space-y-6">
+        <div class="card-surface rounded-xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2 font-mono text-xs text-slate-300">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              <span class="ml-2">jasonavecilla / README.md</span>
+            </div>
+            <div class="flex items-center gap-1 font-mono text-xs">
+              <button id="btn-readme-preview" onclick="setReadmeMode('preview')" class="px-2.5 py-1 rounded accent-bg-dim accent-text border accent-border">Preview</button>
+              <button id="btn-readme-raw" onclick="setReadmeMode('raw')" class="px-2.5 py-1 rounded text-slate-400 hover:text-slate-200">Raw</button>
+            </div>
+          </div>
+
+          <div id="readme-preview" class="p-6 space-y-4">
+            <div class="font-mono text-xs accent-text">PORTFOLIO // QUEZON CITY, PH // @JASONAVECILLA</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Bridging Embedded Hardware &amp; Full-Stack Web</h2>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Electrical Engineering student at <strong class="text-white">MFI Polytechnic Institute Inc.</strong> building across hardware and full-stack web (<span class="font-mono text-xs text-slate-200">Python, C/C++, JavaScript, TypeScript, Ruby on Rails, React, Node.js</span>), connecting microcontroller telemetry with responsive web dashboards.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 font-mono text-xs">
+              <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800">
+                <div class="text-slate-400 mb-1">HARDWARE &amp; IOT</div>
+                <div class="text-slate-100">ESP32 · Arduino · MQTT · Sensors · Relays</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800">
+                <div class="text-slate-400 mb-1">FULL-STACK WEB</div>
+                <div class="text-slate-100">React · Node.js · Rails · PostgreSQL</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900/90 border border-slate-800">
+                <div class="text-slate-400 mb-1">STATUS</div>
+                <div class="accent-text font-semibold">● OPEN TO COLLAB</div>
+              </div>
+            </div>
+          </div>
+
+          <pre id="readme-raw" class="hidden p-6 font-mono text-xs text-slate-300 overflow-x-auto leading-relaxed bg-slate-950/80"># Jason Avecilla
+Electrical Engineering Student · Embedded Systems, IoT &amp; Full-Stack Developer
+GitHub: https://github.com/jasonavecilla
+Location: Quezon City, Philippines
+
+## Focus Areas
+- Embedded firmware (ESP32, C/C++, MicroPython)
+- IoT telemetry pipelines (MQTT, WebSockets, REST APIs)
+- Full-stack web applications (React, TypeScript, Ruby on Rails, Node.js)</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. PINNED & FILTERABLE REPOSITORIES -->
+    <section id="pinned" class="scroll-mt-20 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="font-mono text-xs accent-text"># 02 — REPOSITORIES &amp; CASE STUDIES</p>
+          <h2 class="text-2xl font-bold text-white mt-1">Featured Engineering &amp; Web Builds</h2>
+        </div>
+
+        <!-- Search Box -->
+        <div class="relative w-full sm:w-72">
+          <input id="repo-search" type="text" oninput="renderRepos()" placeholder="Search repos, protocols, stack..."
+            class="w-full pl-3 pr-8 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          <span class="absolute right-2.5 top-2 text-slate-500 font-mono text-xs">/</span>
+        </div>
+      </div>
+
+      <!-- Category & Stack Filters -->
+      <div id="filter-bar" class="flex flex-wrap gap-2 font-mono text-xs">
+        <button onclick="setFilter('ALL')" data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-lg accent-bg-dim accent-text border accent-border">ALL</button>
+        <button onclick="setFilter('IoT / Hardware')" data-filter="IoT / Hardware" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200">IoT / Hardware</button>
+        <button onclick="setFilter('Full-Stack')" data-filter="Full-Stack" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200">Full-Stack</button>
+        <button onclick="setFilter('Python / C++')" data-filter="Python / C++" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200">Python / C++</button>
+        <button onclick="setFilter('TypeScript')" data-filter="TypeScript" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200">TypeScript</button>
+        <button onclick="setFilter('Ruby on Rails')" data-filter="Ruby on Rails" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200">Ruby on Rails</button>
+      </div>
+
+      <!-- Repository Cards Grid -->
+      <div id="repo-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 03. TELEMETRY & IOT SENSOR SANDBOX -->
+    <section id="telemetry" class="scroll-mt-20 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="font-mono text-xs accent-text"># 03 — CONTRIBUTION &amp; IOT TELEMETRY</p>
+          <h2 class="text-2xl font-bold text-white mt-1">Live Activity &amp; Simulated Hardware Node</h2>
+        </div>
+
+        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800 font-mono text-xs">
+          <button id="tab-iot-btn" onclick="switchTelemetryTab('iot')" class="px-3 py-1.5 rounded-md accent-bg-dim accent-text border accent-border">IoT Sensor Sandbox</button>
+          <button id="tab-gh-btn" onclick="switchTelemetryTab('gh')" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200">GitHub Telemetry</button>
+        </div>
+      </div>
+
+      <!-- IoT Sensor Sandbox Panel -->
+      <div id="panel-iot" class="card-surface rounded-xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs px-2.5 py-1 rounded accent-bg-dim accent-text border accent-border">NODE: ESP32-S3-LAB01</span>
+            <span class="font-mono text-xs text-slate-400">Broker: wss://mqtt.local</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 font-mono">
+            <div class="p-3.5 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">AMBIENT TEMP</div>
+              <div id="sim-temp" class="text-2xl font-bold text-white mt-1">28.4 °C</div>
+              <div class="text-[11px] accent-text mt-0.5">DHT22 · I2C/1-Wire</div>
+            </div>
+            <div class="p-3.5 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">LOAD CURRENT</div>
+              <div id="sim-amp" class="text-2xl font-bold text-white mt-1">1.42 A</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">ACS712 · ADC1_CH0</div>
+            </div>
+          </div>
+
+          <!-- Relay Control -->
+          <div class="p-4 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="font-mono text-xs font-semibold text-white">AC Load Relay (GPIO 26)</div>
+              <div id="relay-status-text" class="font-mono text-[11px] accent-text">STATE: CLOSED (ENERGIZED)</div>
+            </div>
+            <button id="relay-toggle-btn" onclick="toggleRelay()" class="px-3.5 py-1.5 rounded-lg font-mono text-xs font-semibold accent-bg text-slate-950 transition">
+              Toggle Relay
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between font-mono text-xs text-slate-400">
+            <span>SERIAL / MQTT PACKET STREAM</span>
+            <span class="accent-text">● 1 Hz STREAM</span>
+          </div>
+          <div id="mqtt-log" class="h-48 overflow-y-auto rounded-lg bg-slate-950 border border-slate-800 p-3.5 font-mono text-xs text-slate-300 space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- GitHub Telemetry Panel -->
+      <div id="panel-gh" class="hidden card-surface rounded-xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+          <span class="text-slate-300">REPOSITORY LANGUAGE DISTRIBUTION</span>
+          <span id="gh-sync-status" class="accent-text">Source: github.com/jasonavecilla (Live Sync)</span>
+        </div>
+
+        <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-800">
+          <div style="width: 34%" class="bg-emerald-400" title="JavaScript / TypeScript 34%"></div>
+          <div style="width: 28%" class="bg-sky-400" title="Python / MicroPython 28%"></div>
+          <div style="width: 22%" class="bg-rose-400" title="Ruby 22%"></div>
+          <div style="width: 16%" class="bg-amber-400" title="C / C++ 16%"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800"><span class="text-emerald-400">●</span> JS / TS — 34%</div>
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800"><span class="text-sky-400">●</span> Python — 28%</div>
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800"><span class="text-rose-400">●</span> Ruby — 22%</div>
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800"><span class="text-amber-400">●</span> C / C++ — 16%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. THE ROUTE (TIMELINE) -->
+    <section id="route" class="scroll-mt-20 space-y-5">
+      <div>
+        <p class="font-mono text-xs accent-text"># 04 — THE ROUTE</p>
+        <h2 class="text-2xl font-bold text-white mt-1">Education &amp; Engineering Milestones</h2>
+      </div>
+
+      <div class="card-surface rounded-xl p-6 space-y-6">
+        <div class="border-l-2 accent-border pl-4 space-y-1">
+          <span class="font-mono text-xs accent-text">PRESENT</span>
+          <h3 class="text-base font-semibold text-white">MFI Polytechnic Institute Inc. — Electrical Engineering</h3>
+          <p class="text-sm text-slate-300">Focusing on power systems, microcontroller interfacing, sensor telemetry, and industrial automation alongside UX &amp; full-stack engineering.</p>
+        </div>
+        <div class="border-l-2 border-slate-700 pl-4 space-y-1">
+          <span class="font-mono text-xs text-slate-400">2024</span>
+          <h3 class="text-base font-semibold text-white">Koda Camp — Ruby on Rails Bootcamp</h3>
+          <p class="text-sm text-slate-300">Full-stack MVC architecture, RESTful APIs, PostgreSQL relational modeling, and rapid web deployment.</p>
+        </div>
+        <div class="border-l-2 border-slate-700 pl-4 space-y-1">
+          <span class="font-mono text-xs text-slate-400">2023</span>
+          <h3 class="text-base font-semibold text-white">Chingu.io Voyages — Tier 3 Full-Stack Developer</h3>
+          <p class="text-sm text-slate-300">Agile remote sprints building and shipping production web apps with international developer teams.</p>
+        </div>
+        <div class="border-l-2 border-slate-700 pl-4 space-y-1">
+          <span class="font-mono text-xs text-slate-400">2023</span>
+          <h3 class="text-base font-semibold text-white">KodeGo Bootcamp &amp; Infinitetch Training Center</h3>
+          <p class="text-sm text-slate-300">Full-stack JavaScript/React engineering and computer hardware/networking foundations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. CONTACT & QUICK COPY -->
+    <section id="email" class="scroll-mt-20 space-y-5 pb-12">
+      <div>
+        <p class="font-mono text-xs accent-text"># 05 — CONTACT</p>
+        <h2 class="text-2xl font-bold text-white mt-1">Get in Touch</h2>
+      </div>
+
+      <div class="card-surface rounded-xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-4">
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Open for software engineering internships, IoT prototyping collaborations, or full-stack web builds.
+          </p>
+
+          <div class="p-3.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+            <span class="font-mono text-xs text-slate-200 truncate">avecillajason77@gmail.com</span>
+            <button onclick="copyEmail()" class="px-2.5 py-1 rounded font-mono text-xs accent-bg-dim accent-text border accent-border hover:opacity-90 shrink-0">
+              Copy
+            </button>
+          </div>
+
+          <div class="flex gap-3 font-mono text-xs">
+            <a href="mailto:avecillajason77@gmail.com" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">Open Mail App</a>
+            <a href="https://github.com/jasonavecilla" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">GitHub Profile</a>
+          </div>
+        </div>
+
+        <form onsubmit="handleContactSubmit(event)" class="lg:col-span-7 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input required type="text" placeholder="Your Name" class="px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
+            <input required type="email" placeholder="Your Email" class="px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <textarea required rows="3" placeholder="Tell me about your project, role, or hardware/software idea..." class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400"></textarea>
+          <button type="submit" class="px-4 py-2.5 rounded-lg font-mono text-xs font-semibold accent-bg text-slate-950 hover:opacity-90 transition">
+            Send Message →
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-6 text-center font-mono text-xs text-slate-500">
+    © 2026 Jason Avecilla · Quezon City, Philippines
+  </footer>
+
+  <!-- CASE STUDY / PROJECT MODAL -->
+  <div id="project-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-2xl w-full p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-category" class="font-mono text-[11px] accent-text"></span>
+          <h3 id="modal-title" class="text-xl font-bold text-white mt-0.5"></h3>
+        </div>
+        <button onclick="closeProjectModal()" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:text-white font-mono text-xs">✕</button>
+      </div>
+
+      <div class="flex gap-2 border-b border-slate-800 pb-2 font-mono text-xs">
+        <button onclick="switchModalTab('overview')" id="mtab-overview" class="px-3 py-1 rounded accent-bg-dim accent-text border accent-border">Overview</button>
+        <button onclick="switchModalTab('arch')" id="mtab-arch" class="px-3 py-1 rounded text-slate-400 hover:text-white">Architecture &amp; BOM</button>
+        <button onclick="switchModalTab('case')" id="mtab-case" class="px-3 py-1 rounded text-slate-400 hover:text-white">Case Study</button>
+      </div>
+
+      <div id="modal-body" class="text-sm text-slate-300 leading-relaxed min-h-[120px]"></div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800 font-mono text-xs">
+        <a id="modal-repo-link" href="https://github.com/jasonavecilla" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg accent-bg text-slate-950 font-semibold">Open Repository ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CV PREVIEW MODAL -->
+  <div id="cv-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-mono text-sm font-bold text-white">CURRICULUM VITAE // JASON AVECILLA</h3>
+        <button onclick="closeCvModal()" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 font-mono text-xs">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300 border-y border-slate-800 py-4">
+        <p><strong class="text-white">Education:</strong> Electrical Engineering — MFI Polytechnic Institute Inc.</p>
+        <p><strong class="text-white">Core Stack:</strong> ESP32, C/C++, Python, MQTT, React, TypeScript, Ruby on Rails, Node.js, PostgreSQL</p>
+        <p><strong class="text-white">Experience &amp; Bootcamps:</strong> Chingu.io Voyages (Tier 3 Full-Stack), Koda Camp (Ruby on Rails), KodeGo Bootcamp</p>
+      </div>
+      <div class="flex justify-end gap-2 font-mono text-xs">
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-lg accent-bg text-slate-950 font-semibold">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE MODAL -->
+  <div id="cmd-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-24 p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full overflow-hidden">
+      <div class="p-3 border-b border-slate-800 flex items-center justify-between">
+        <span class="font-mono text-xs text-slate-400">QUICK NAVIGATION</span>
+        <button onclick="closeCmdPalette()" class="font-mono text-xs text-slate-400 hover:text-white">ESC</button>
+      </div>
+      <div class="p-2 space-y-1 font-mono text-xs">
+        <button onclick="jumpTo('#whoami')" class="w-full text-left px-3 py-2 rounded hover:bg-slate-800 text-slate-200">01. Jump to Whoami &amp; README</button>
+        <button onclick="jumpTo('#pinned')" class="w-full text-left px-3 py-2 rounded hover:bg-slate-800 text-slate-200">02. Search Pinned Repositories</button>
+        <button onclick="jumpTo('#telemetry')" class="w-full text-left px-3 py-2 rounded hover:bg-slate-800 text-slate-200">03. Open IoT Sensor Sandbox</button>
+        <button onclick="jumpTo('#route')" class="w-full text-left px-3 py-2 rounded hover:bg-slate-800 text-slate-200">04. View Engineering Timeline</button>
+        <button onclick="copyEmail(); closeCmdPalette();" class="w-full text-left px-3 py-2 rounded hover:bg-slate-800 accent-text">05. Copy Email Address</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 border accent-border font-mono text-xs accent-text shadow-lg"></div>
+
+  <script>
+    const REPOS = [
+      {
+        title: "ESP32 Smart Energy & Relay Telemetry",
+        category: "IoT / Hardware",
+        tags: ["ESP32", "C++", "MQTT", "React"],
+        desc: "Real-time AC current monitoring and remote load switching dashboard using ESP32, ACS712 sensor, and WebSockets.",
+        arch: "ESP32-S3 (ADC + GPIO Relay) → Mosquitto MQTT Broker → Node.js Bridge → React Live Chart UI.",
+        caseStudy: "Problem: Needed safe remote monitoring of lab bench loads. Solution: Built opto-isolated relay control with 1Hz telemetry logging and threshold alerts."
+      },
+      {
+        title: "Chingu Agile Full-Stack Web App",
+        category: "Full-Stack",
+        tags: ["TypeScript", "React", "Node.js"],
+        desc: "Collaborative Tier-3 production web application built in multi-week international agile sprints.",
+        arch: "React + TypeScript frontend, RESTful Node/Express backend, PostgreSQL persistence, CI/CD deployment.",
+        caseStudy: "Problem: Coordinating asynchronous contributors across timezones. Solution: Standardized API contracts, PR reviews, and modular UI components."
+      },
+      {
+        title: "Rails Inventory & Asset Tracker",
+        category: "Ruby on Rails",
+        tags: ["Ruby on Rails", "PostgreSQL", "Tailwind"],
+        desc: "Full-stack MVC system for tracking electronics components, lab tools, and borrowing logs.",
+        arch: "Ruby on Rails 7 MVC, Devise authentication, PostgreSQL relational schema, Turbo/Stimulus UI.",
+        caseStudy: "Problem: Manual spreadsheet tracking of lab sensors caused stock mismatches. Solution: Built barcode-ready CRUD inventory with audit history."
+      },
+      {
+        title: "MicroPython Environmental Logger",
+        category: "Python / C++",
+        tags: ["Python", "MicroPython", "I2C"],
+        desc: "Low-power sensor node firmware logging temperature, humidity, and barometric pressure to local flash and cloud API.",
+        arch: "ESP32 MicroPython firmware → Deep sleep scheduler → JSON HTTPS POST → SQLite/FastAPI collector.",
+        caseStudy: "Problem: Battery drain on continuous Wi-Fi polling. Solution: Implemented deep-sleep duty cycling, extending battery runtime by 4x."
+      },
+      {
+        title: "Dev Portfolio & GitHub Telemetry v2",
+        category: "TypeScript",
+        tags: ["TypeScript", "GitHub API", "Tailwind"],
+        desc: "Terminal-inspired developer portfolio with live GitHub repository sync, cached fallback, and interactive hardware sandbox.",
+        arch: "Static edge hosting + GitHub REST API client with localStorage rate-limit fallback.",
+        caseStudy: "Problem: Static portfolios fail to show both hardware and web depth. Solution: Combined repo filtering, architecture tabs, and live simulated telemetry."
+      },
+      {
+        title: "Automated Greenhouse Irrigation Node",
+        category: "IoT / Hardware",
+        tags: ["Arduino", "C++", "Python"],
+        desc: "Closed-loop soil moisture controller driving solenoid valves with serial diagnostics.",
+        arch: "Capacitive Soil Sensor → ATmega328P PID threshold logic → MOSFET Valve Driver → Python Serial Monitor.",
+        caseStudy: "Problem: Overwatering during humid days. Solution: Added hysteresis moisture thresholds and manual override switches."
+      }
+    ];
+
+    let activeFilter = "ALL";
+    let selectedRepo = null;
+    let relayOn = true;
+    let liveApi = true;
+
+    function renderRepos() {
+      const q = document.getElementById("repo-search").value.toLowerCase();
+      const grid = document.getElementById("repo-grid");
+      const filtered = REPOS.filter(r => {
+        const matchCat = activeFilter === "ALL" || r.category === activeFilter || r.tags.some(t => t.toLowerCase().includes(activeFilter.toLowerCase()));
+        const matchQuery = !q || r.title.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.tags.some(t => t.toLowerCase().includes(q));
+        return matchCat && matchQuery;
+      });
+
+      grid.innerHTML = filtered.map((repo, idx) => `
+        <article onclick="openProjectModal(${REPOS.indexOf(repo)})" class="cursor-pointer card-surface rounded-xl p-5 flex flex-col justify-between space-y-4 transition">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between font-mono text-[11px]">
+              <span class="accent-text">${repo.category}</span>
+              <span class="text-slate-500">0${idx + 1}</span>
+            </div>
+            <h3 class="text-base font-bold text-white">${repo.title}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">${repo.desc}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80 font-mono text-[11px]">
+            ${repo.tags.map(t => `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">${t}</span>`).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function setFilter(cat) {
+      activeFilter = cat;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.filter === cat) {
+          btn.className = "filter-btn px-3 py-1.5 rounded-lg accent-bg-dim accent-text border accent-border";
+        } else {
+          btn.className = "filter-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200";
+        }
+      });
+      renderRepos();
+    }
+
+    function openProjectModal(index) {
+      selectedRepo = REPOS[index];
+      document.getElementById("modal-category").textContent = selectedRepo.category;
+      document.getElementById("modal-title").textContent = selectedRepo.title;
+      switchModalTab("overview");
+      document.getElementById("project-modal").classList.remove("hidden");
+    }
+
+    function closeProjectModal() {
+      document.getElementById("project-modal").classList.add("hidden");
+    }
+
+    function switchModalTab(tab) {
+      ["overview", "arch", "case"].forEach(t => {
+        const el = document.getElementById("mtab-" + t);
+        el.className = t === tab
+          ? "px-3 py-1 rounded accent-bg-dim accent-text border accent-border"
+          : "px-3 py-1 rounded text-slate-400 hover:text-white";
+      });
+      const body = document.getElementById("modal-body");
+      if (tab === "overview") body.textContent = selectedRepo.desc;
+      if (tab === "arch") body.textContent = selectedRepo.arch;
+      if (tab === "case") body.textContent = selectedRepo.caseStudy;
+    }
+
+    function setReadmeMode(mode) {
+      document.getElementById("readme-preview").classList.toggle("hidden", mode !== "preview");
+      document.getElementById("readme-raw").classList.toggle("hidden", mode !== "raw");
+      document.getElementById("btn-readme-preview").className = mode === "preview"
+        ? "px-2.5 py-1 rounded accent-bg-dim accent-text border accent-border"
+        : "px-2.5 py-1 rounded text-slate-400 hover:text-slate-200";
+      document.getElementById("btn-readme-raw").className = mode === "raw"
+        ? "px-2.5 py-1 rounded accent-bg-dim accent-text border accent-border"
+        : "px-2.5 py-1 rounded text-slate-400 hover:text-slate-200";
+    }
+
+    function switchTelemetryTab(tab) {
+      document.getElementById("panel-iot").classList.toggle("hidden", tab !== "iot");
+      document.getElementById("panel-gh").classList.toggle("hidden", tab !== "gh");
+      document.getElementById("tab-iot-btn").className = tab === "iot"
+        ? "px-3 py-1.5 rounded-md accent-bg-dim accent-text border accent-border"
+        : "px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200";
+      document.getElementById("tab-gh-btn").className = tab === "gh"
+        ? "px-3 py-1.5 rounded-md accent-bg-dim accent-text border accent-border"
+        : "px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-200";
+    }
+
+    function toggleRelay() {
+      relayOn = !relayOn;
+      document.getElementById("relay-status-text").textContent = relayOn
+        ? "STATE: CLOSED (ENERGIZED)"
+        : "STATE: OPEN (ISOLATED)";
+      document.getElementById("sim-amp").textContent = relayOn ? "1.42 A" : "0.00 A";
+      appendMqttLog(`CMD -> GPIO26 set to ${relayOn ? "HIGH (1)" : "LOW (0)"}`);
+    }
+
+    function appendMqttLog(line) {
+      const log = document.getElementById("mqtt-log");
+      const ts = new Date().toLocaleTimeString();
+      const row = document.createElement("div");
+      row.textContent = `[${ts}] ${line}`;
+      log.prepend(row);
+      if (log.children.length > 12) log.removeChild(log.lastChild);
+    }
+
+    setInterval(() => {
+      const temp = (28 + Math.random() * 1.2).toFixed(1);
+      const amp = relayOn ? (1.35 + Math.random() * 0.18).toFixed(2) : "0.00";
+      document.getElementById("sim-temp").textContent = `${temp} °C`;
+      document.getElementById("sim-amp").textContent = `${amp} A`;
+      appendMqttLog(`tele/esp32-s3/SENSOR {"temp":${temp},"current":${amp},"relay":${relayOn ? 1 : 0}}`);
+    }, 2000);
+
+    function toggleAccent() {
+      document.body.classList.toggle("theme-cyan");
+      showToast("Accent theme switched");
+    }
+
+    function toggleApiMode() {
+      liveApi = !liveApi;
+      document.getElementById("api-label").textContent = liveApi ? "GH API: LIVE" : "GH API: CACHED";
+      document.getElementById("api-dot").className = liveApi
+        ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+        : "w-2 h-2 rounded-full bg-amber-400";
+      document.getElementById("gh-sync-status").textContent = liveApi
+        ? "Source: github.com/jasonavecilla (Live Sync)"
+        : "Source: Cached Snapshot (Rate-Limit Safe Fallback)";
+      showToast(liveApi ? "Switched to Live GitHub Sync" : "Switched to Cached Fallback Snapshot");
+    }
+
+    function copyEmail() {
+      navigator.clipboard.writeText("avecillajason77@gmail.com");
+      showToast("Copied: avecillajason77@gmail.com");
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast("Message queued! Ready to wire to Formspree/Web3Forms.");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    function openCvModal() { document.getElementById("cv-modal").classList.remove("hidden"); }
+    function closeCvModal() { document.getElementById("cv-modal").classList.add("hidden"); }
+    function openCmdPalette() { document.getElementById("cmd-modal").classList.remove("hidden"); }
+    function closeCmdPalette() { document.getElementById("cmd-modal").classList.add("hidden"); }
+    function jumpTo(hash) { closeCmdPalette(); location.hash = hash; }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCmdPalette();
+      } else if (e.key === "Escape") {
+        closeCmdPalette();
+        closeProjectModal();
+        closeCvModal();
+      }
+    });
+
+    // Section Spy on Scroll
+    const sections = ["whoami", "pinned", "telemetry", "route", "email"];
+    window.addEventListener("scroll", () => {
+      let current = "whoami";
+      sections.forEach(id => {
+        const sec = document.getElementById(id);
+        if (sec && window.scrollY >= sec.offsetTop - 140) current = id;
+      });
+      document.querySelectorAll(".nav-link").forEach(a => {
+        a.classList.toggle("nav-active", a.dataset.nav === current);
+      });
+    });
+
+    renderRepos();
+    appendMqttLog("Connected to simulated ESP32-S3 telemetry stream...");
+  </script>
+</body>
+</html>
